@@ -1,0 +1,27 @@
+node_modules/
+build/
+.react-router/
+
+# Local secrets
+.env
+.env.*
+!.env.example
+.envrc
+.npmrc
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa
+id_dsa
+id_ecdsa
+id_ed25519
+credentials.json
+service-account*.json
+client_secret_*.json
+design-qa.md
+
+*.log
+.DS_Store

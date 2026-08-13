@@ -1,0 +1,58 @@
+name: opsgraph
+
+services:
+  ops-graph:
+    build:
+      context: .
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 10s
+    expose:
+      - "3100"
+    ports:
+      - "127.0.0.1:3100:3100"
+    environment:
+      NODE_ENV: production
+      PORT: "3100"
+      COGNODB_URI: ${COGNODB_URI}
+      COGNODB_USERNAME: ${COGNODB_USERNAME}
+      COGNODB_PASSWORD: ${COGNODB_PASSWORD}
+      SIMULATOR_ENABLED: ${SIMULATOR_ENABLED:-true}
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:3100/healthz').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+    networks:
+      - private
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    restart: unless-stopped
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN}
+    depends_on:
+      ops-graph:
+        condition: service_healthy
+    networks:
+      - private
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+networks:
+  private:
+    driver: bridge

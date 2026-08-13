@@ -1,0 +1,38 @@
+{
+  "name": "opsgraph",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "scripts": {
+    "dev": "node --conditions development server.js",
+    "build": "react-router build",
+    "deploy": "docker compose --env-file .env.production build ops-graph && docker compose --env-file .env.production run --rm ops-graph node scripts/seed.mjs && docker compose --env-file .env.production up -d",
+    "start": "node server.js",
+    "typecheck": "react-router typegen && tsc --noEmit",
+    "seed": "node scripts/seed.mjs",
+    "smoke": "node scripts/seed.mjs && node scripts/seed.mjs && node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
+    "@react-router/express": "^8.2.0",
+    "express": "^5.1.0",
+    "isbot": "^5",
+    "neo4j-driver": "^5.28.2",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "react-router": "^8.2.0"
+  },
+  "devDependencies": {
+    "@react-router/dev": "^8.2.0",
+    "@types/express": "^5.0.5",
+    "@types/node": "^24.10.0",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "sass": "^1.93.2",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.2"
+  },
+  "packageManager": "pnpm@10.18.3"
+}
